@@ -1,4 +1,4 @@
-/* ---------- puzzle data (prototype samples) ---------- */
+/* ---------- puzzle bank ---------- */
 const SOUNDS=[
  {id:'phone',a:'Phone ringing',cat:'Machine',ok:['phone','phone ringing','telephone','telephone ringing','ringing phone','landline','phone call'],ch:['Phone ringing','Doorbell','Alarm clock','Microwave beeping']},
  {id:'siren',a:'Police siren',cat:'Machine',ok:['siren','police siren','police car','ambulance','ambulance siren','fire engine','fire truck','emergency siren'],ch:['Police siren','Car alarm','Air raid warning','Whistle']},
@@ -50,7 +50,7 @@ const PCT=[
  {q:'How much of Earth\'s surface, out of 100, is covered by water?',a:71,f:'About 71% of the surface is ocean, lakes and rivers.'},
  {q:'Out of 100 pounds of an adult\'s body weight, how much is water?',a:60,f:'An adult body is roughly 60% water.'},
  {q:'Out of every 100 people in the world, how many live in cities?',a:57,f:'Just over half the world has lived in cities since about 2007.'},
- {q:'Out of 100 bones in an adult skeleton, how many are in the hands and feet?',a:52,f:'106 of the 206 bones in an adult are in the hands and feet.'}
+ {q:'Out of 100 bones in an adult skeleton, how many are in the hands and feet?',a:51,f:'106 of the 206 bones in an adult are in the hands and feet.'}
 ];
 const YEARS=[
  {y:1969,h:['People walk on the Moon for the first time','Woodstock music festival draws huge crowds','Sesame Street airs its first episode']},
@@ -85,4 +85,141 @@ const VOTEQ=[
  {qid:'season',q:'Best season?',o:['Summer','Autumn','Spring','Winter']},
  {qid:'shower',q:'Shower in the morning or at night?',o:['Morning','Night']}
 ];
+
+/* ---------- content pack 1 (2026-12-17) ---------- */
+PRICES.push(
+ {n:'A first-class stamp',y:1963,p:0.05,f:'The first ZIP codes were also introduced in 1963.'},
+ {n:'A first-class stamp',y:1971,p:0.08,f:'The year the US Postal Service replaced the Post Office Department.'},
+ {n:'A first-class stamp',y:1978,p:0.15,f:'Rates rose fast in the 1970s because of high inflation.'},
+ {n:'A first-class stamp',y:1985,p:0.22,f:'In 1985 a stamp cost 22 cents.'},
+ {n:'A first-class stamp',y:1995,p:0.32,f:'In 1995 a stamp cost 32 cents.'},
+ {n:'A first-class stamp',y:2002,p:0.37,f:'In 2002 a stamp cost 37 cents.'},
+ {n:'A first-class stamp',y:2009,p:0.44,f:'In 2009 a stamp cost 44 cents.'},
+ {n:'A first-class stamp',y:2019,p:0.55,f:'In 2019 a stamp cost 55 cents.'},
+ {n:'A movie ticket',y:1975,p:2.03,f:'The average US ticket price in 1975, the year Jaws came out.'},
+ {n:'A movie ticket',y:1980,p:2.69,f:'The average US ticket price in 1980.'},
+ {n:'A movie ticket',y:1990,p:4.22,f:'The average US ticket price in 1990.'},
+ {n:'A movie ticket',y:2000,p:5.39,f:'The average US ticket price in 2000.'},
+ {n:'A movie ticket',y:2010,p:7.89,f:'3D films pushed the average up around 2010.'},
+ {n:'A movie ticket',y:2019,p:9.16,f:'The average US ticket price in 2019.'},
+ {n:'The original Apple Macintosh',y:1984,p:2495,f:'It launched with a famous Super Bowl ad.'},
+ {n:'A Nintendo Game Boy',y:1989,p:89.99,f:'It came with Tetris in North America.'},
+ {n:'The original PlayStation',y:1995,p:299,f:'Its US price was announced on stage in one word: "$299".'},
+ {n:'A PlayStation 2',y:2000,p:299,f:'It became one of the best-selling consoles ever made.'},
+ {n:'The original Xbox',y:2001,p:299,f:'It launched alongside Halo.'},
+ {n:'A Nintendo Wii',y:2006,p:249.99,f:'It came bundled with Wii Sports.'},
+ {n:'The first iPad',y:2010,p:499,f:'The base model had 16 GB of storage.'},
+ {n:'The first Amazon Kindle',y:2007,p:399,f:'It sold out in about five and a half hours.'},
+ {n:'A PlayStation 4',y:2013,p:399,f:'It undercut the Xbox One by $100.'},
+ {n:'An Xbox One',y:2013,p:499,f:'It launched with the Kinect camera included.'},
+ {n:'The first Apple Watch',y:2015,p:349,f:'A gold edition cost $10,000 and up.'},
+ {n:'The first AirPods',y:2016,p:159,f:'They came out the same year Apple dropped the headphone jack.'},
+ {n:'A Nintendo Switch',y:2017,p:299.99,f:'It launched with Zelda: Breath of the Wild.'},
+ {n:'A month of streaming-only Netflix',y:2010,p:7.99,f:'Netflix first offered a streaming-only plan in the US in 2010.'},
+ {n:'A month of Spotify Premium in the US',y:2011,p:9.99,f:'Spotify launched in the US in July 2011.'}
+);
+EMOJI.push(
+ {c:'Movie',a:'Jaws',ok:['jaws'],e:['🏖️','🚤','🎵','🩸','🦈'],f:'Steven Spielberg\'s 1975 hit is often called the first summer blockbuster.'},
+ {c:'Movie',a:'Up',ok:['up'],e:['📮','👴','🐕','🏠','🎈'],f:'Pixar\'s 2009 film opens with one of cinema\'s saddest montages.'},
+ {c:'Movie',a:'Home Alone',ok:['home alone'],e:['✈️','🎄','🪤','👦','🏠'],f:'Kevin defends the house from two burglars in the 1990 film.'},
+ {c:'Movie',a:'The Matrix',ok:['the matrix','matrix'],e:['🐇','📞','🕶️','🟢','💊'],f:'Neo chooses the red pill in the 1999 film.'},
+ {c:'Movie',a:'Groundhog Day',ok:['groundhog day'],e:['📻','❄️','⏰','🔁','🦫'],f:'Bill Murray relives the same day over and over in the 1993 film.'},
+ {c:'Movie',a:'Jurassic Park',ok:['jurassic park'],e:['🦟','🧬','🏝️','🚙','🦖'],f:'The dinosaurs were cloned from DNA found in mosquitoes in amber.'},
+ {c:'Movie',a:'Shrek',ok:['shrek'],e:['🧅','🏰','🐴','🐉','🟢'],f:'Ogres have layers, like onions.'},
+ {c:'Movie',a:'Cast Away',ok:['cast away','castaway'],e:['📦','✈️','🔥','🏝️','🏐'],f:'Tom Hanks\'s only companion is a volleyball named Wilson.'},
+ {c:'Movie',a:'The Wizard of Oz',ok:['the wizard of oz','wizard of oz'],e:['🌪️','🏠','🦁','👠','🌈'],f:'The 1939 film switches from sepia to color when Dorothy lands in Oz.'},
+ {c:'Movie',a:'Ghostbusters',ok:['ghostbusters','ghost busters'],e:['📞','🗽','🍬','🧪','👻'],f:'The 1984 film ends with a giant marshmallow man.'},
+ {c:'Movie',a:'Toy Story',ok:['toy story'],e:['📦','👦','🚀','🤠','🧸'],f:'The 1995 film was the first fully computer-animated feature.'},
+ {c:'Event',a:'The fall of the Berlin Wall',ok:['the fall of the berlin wall','fall of the berlin wall','berlin wall','the berlin wall'],e:['📺','🇩🇪','🔨','🎉','🧱'],f:'The wall opened on 9 November 1989.'}
+);
+TITLES.push('Jaws','Up','Home Alone','The Matrix','Groundhog Day','Shrek','Cast Away','The Wizard of Oz','Ghostbusters','Toy Story','The fall of the Berlin Wall','Finding Nemo','Frozen','The Lion King','Star Wars','E.T.','Gremlins','Big','Jumanji','Hook');
+RANKS.push(
+ {q:'Sort planets by size, largest first',it:[['Jupiter','about 140,000 km across'],['Saturn','about 116,000 km'],['Uranus','about 51,000 km'],['Earth','about 12,700 km'],['Mars','about 6,800 km']]},
+ {q:'Sort rivers by length, longest first',it:[['Yangtze','about 6,300 km'],['Mississippi','about 3,700 km'],['Danube','about 2,850 km'],['Rhine','about 1,230 km'],['Thames','about 350 km']]},
+ {q:'Sort mountains by height, highest first',it:[['Mount Everest','8,849 m'],['K2','8,611 m'],['Kilimanjaro','5,895 m'],['Mont Blanc','about 4,806 m'],['Mount Fuji','3,776 m']]},
+ {q:'Sort animals by weight, heaviest first',it:[['Blue whale','about 150 tonnes'],['African elephant','about 6 tonnes'],['Hippopotamus','about 1.5 tonnes'],['Polar bear','about 450 kg'],['Gorilla','about 160 kg']]},
+ {q:'Sort films by release year, oldest first',it:[['The Wizard of Oz','1939'],['Psycho','1960'],['Star Wars','1977'],['Jurassic Park','1993'],['Avatar','2009']]},
+ {q:'Sort countries by area, largest first',it:[['Russia','about 17.1 million km²'],['Canada','about 10 million km²'],['Brazil','about 8.5 million km²'],['Australia','about 7.7 million km²'],['India','about 3.3 million km²']]},
+ {q:'Sort inventions by age, oldest first',it:[['Printing press','about 1440'],['Telescope','1608'],['Telephone','1876'],['Television','1920s'],['World Wide Web','1989']]},
+ {q:'Sort US states by population, largest first',it:[['California','about 39 million'],['Texas','about 30 million'],['Florida','about 22 million'],['New York','about 20 million'],['Pennsylvania','about 13 million']]}
+);
+CROWDS.push(45,78,118,160,205,260,318,380,450);
+PCT.push(
+ {q:'Out of 100 parts of the air we breathe, how many are nitrogen?',a:78,f:'Air is about 78% nitrogen and 21% oxygen.'},
+ {q:'Out of 100 parts of Earth\'s fresh water, how many are frozen in ice caps and glaciers?',a:69,f:'About 69% of fresh water is locked in ice.'},
+ {q:'Out of every 100 litres of water on Earth, how many are fresh water?',a:3,f:'Only about 2.5% of Earth\'s water is fresh.'},
+ {q:'How much of the human genome, out of 100, do we share with chimpanzees?',a:99,f:'Humans and chimps share about 98.8% of their DNA.'},
+ {q:'Out of 100 parts of the Moon\'s surface, how much can we see from Earth over time?',a:59,f:'A slight wobble lets us see about 59% of the Moon.'},
+ {q:'Out of 100 parts of Earth\'s land, how much is Antarctica?',a:9,f:'Antarctica covers about 9 to 10% of Earth\'s land.'},
+ {q:'Out of 100 Americans, how many live in California?',a:12,f:'About 39 million of roughly 335 million Americans live in California.'},
+ {q:'Out of 100 grams of watermelon, how much is water?',a:92,f:'Watermelon is about 92% water.'},
+ {q:'Out of 100 parts of the Amazon rainforest, how many are in Brazil?',a:60,f:'About 60% of the Amazon rainforest is in Brazil.'},
+ {q:'Out of every 100 people in the world, how many live in Asia?',a:59,f:'About 59% of the world\'s people live in Asia.'}
+);
+YEARS.push(
+ {y:1977,h:['Star Wars opens in cinemas','Elvis Presley dies','The Apple II computer goes on sale']},
+ {y:1981,h:['MTV launches','Prince Charles marries Lady Diana','The first Space Shuttle flies']},
+ {y:1986,h:['The Chernobyl nuclear disaster','The Space Shuttle Challenger breaks apart after launch','Top Gun opens in cinemas']},
+ {y:1991,h:['The World Wide Web opens to the public','The Soviet Union dissolves','Nirvana releases Nevermind']},
+ {y:1994,h:['Friends premieres on TV','Nelson Mandela becomes president of South Africa','The Lion King opens in cinemas']},
+ {y:1998,h:['Google is founded','Titanic wins 11 Oscars','France wins its first football World Cup']},
+ {y:2001,h:['Wikipedia launches','Apple releases the first iPod','Shrek opens in cinemas']},
+ {y:2004,h:['Facebook launches','Athens hosts the Summer Olympics','A huge tsunami strikes the Indian Ocean']},
+ {y:2008,h:['Barack Obama is elected US president','Beijing hosts the Summer Olympics','The Bitcoin white paper is published']},
+ {y:2010,h:['Instagram launches','Apple releases the first iPad','The Deepwater Horizon oil spill']},
+ {y:2015,h:['Adele\'s Hello breaks streaming records','Star Wars: The Force Awakens opens','The US Supreme Court legalizes same-sex marriage nationwide']},
+ {y:2016,h:['Pokémon Go becomes a worldwide craze','The UK votes to leave the EU','Rio de Janeiro hosts the Summer Olympics']},
+ {y:2019,h:['Notre-Dame cathedral catches fire','Scientists show the first image of a black hole','Avengers: Endgame becomes the top-grossing film']}
+);
+ODD.push(
+ {it:['Dolphin','Whale','Shark','Seal','Manatee'],a:'Shark',why:['It is a fish, not a mammal','It lives in the ocean','It has fins','It eats meat'],w:0},
+ {it:['Mozart','Beethoven','Bach','Picasso','Chopin'],a:'Picasso',why:['He was a painter, not a composer','He was deaf','He wrote operas','He was born in Austria'],w:0},
+ {it:['Mercury','Copper','Iron','Oxygen','Gold'],a:'Oxygen',why:['It is not a metal','It is magnetic','It is liquid at room temperature','It is a precious metal'],w:0},
+ {it:['Python','Java','Ruby','Excel','Swift'],a:'Excel',why:['It is not a programming language','It is named after a gemstone','It was made by Apple','It is named after an island'],w:0},
+ {it:['Rome','Paris','Venice','Milan','Florence'],a:'Paris',why:['It is not in Italy','It is built on canals','It is on the coast','It co-hosted the 2026 Winter Olympics'],w:0},
+ {it:['Square','Rectangle','Rhombus','Triangle','Trapezoid'],a:'Triangle',why:['It does not have four sides','All its sides are equal','It has curved sides','It has no corners'],w:0},
+ {it:['Neptune','Uranus','Saturn','Jupiter','Mars'],a:'Mars',why:['It is a rocky planet, not a giant','It has rings','It is the largest planet','It has no moons'],w:0},
+ {it:['Lion','Tiger','Leopard','Hyena','Jaguar'],a:'Hyena',why:['It is not a member of the cat family','It is the largest cat','It lives in South America','It is a pet'],w:0},
+ {it:['Euro','Dollar','Yen','Pound','Bitcoin'],a:'Bitcoin',why:['No government issues it','It is used in Japan','It is the oldest currency still in use','Its notes show a king or queen'],w:0}
+);
+LINKS.splice(LINKS.findIndex(l=>l[0]==='Cup'),1);
+LINKS.push(['Butter','Ball','fly'],['Cheese','Walk','cake'],['Air','Hole','port'],['Silk','Hole','worm'],['Pass','Play','word'],['Snow','Park','ball'],['Fire','Shop','work'],['Sea','Fish','shell'],['Pop','Field','corn'],['Bed','Line','time'],['Head','Wagon','band'],['Wild','Fly','fire'],['Bath','Mate','room'],['Rattle','Skin','snake'],['Note','Mark','book'],['Grand','Hood','father'],['Week','Note','end'],['Day','House','light']);
+EVENTS.push(['The first modern Olympic Games',1896],['The first Nobel Prizes are awarded',1901],['The Wright brothers\' first flight',1903],['The Titanic sinks',1912],['World War I begins',1914],['Mickey Mouse debuts in Steamboat Willie',1928],['The attack on Pearl Harbor',1941],['World War II ends',1945],['The structure of DNA is described',1953],['The Hubble Space Telescope launches',1990],['Amazon is founded',1994],['Dolly the sheep is cloned',1996],['NASA\'s Curiosity rover lands on Mars',2012],['The UK votes to leave the EU',2016]);
+ZOOM.push(['🦔','Hedgehog'],['🍓','Strawberry'],['🦒','Giraffe'],['🥥','Coconut'],['🏀','Basketball'],['🌽','Corn'],['🦚','Peacock'],['🥨','Pretzel'],['🐝','Bee'],['🍄','Mushroom'],['🦩','Flamingo'],['🧲','Magnet'],['🎻','Violin'],['🐢','Turtle'],['🍩','Donut',['doughnut']],['🥝','Kiwi',['kiwi fruit','kiwifruit']],['🪐','Saturn',['planet']]);
+OBJ_LIST.push('Coconut','Pretzel','Bee','Mushroom','Flamingo','Magnet','Donut','Saturn','Jellyfish','Lemon','Avocado','Owl','Parrot','Crab','Lobster','Anchor','Compass','Trumpet','Banana','Grapes');
+/* Majority Rules: real YouGov results (U.S. adults). Shares as reported; they may not add to 100. */
+SOUNDS.push(
+ {id:'ball',a:'Bouncing ball',cat:'Object',ok:['bouncing ball','ball bouncing','ball','basketball','ping pong ball','ping pong','table tennis ball','bouncy ball'],ch:['Bouncing ball','Footsteps','Hammering','Woodpecker']},
+ {id:'clap',a:'Applause',cat:'Person',ok:['applause','clapping','people clapping','audience clapping','crowd clapping','claps','clap'],ch:['Applause','Rain','Fire crackling','Popcorn popping']},
+ {id:'reverse',a:'Truck reversing',cat:'Machine',ok:['truck reversing','reversing truck','truck backing up','backup beeper','reversing beeper','reverse alarm','reversing lorry','lorry reversing','backup alarm'],ch:['Truck reversing','Smoke alarm','Microwave beeping','Alarm clock']},
+ {id:'monitor',a:'Heart monitor',cat:'Machine',ok:['heart monitor','hospital monitor','ecg','ekg','heart rate monitor','cardiac monitor','hospital machine'],ch:['Heart monitor','Microwave beeping','Sonar','Alarm clock']},
+ {id:'crickets',a:'Crickets',cat:'Nature',ok:['crickets','cricket','crickets chirping','cricket chirping','chirping crickets'],ch:['Crickets','Birds singing','Frogs croaking','Cicadas']},
+ {id:'heli',a:'Helicopter',cat:'Machine',ok:['helicopter','chopper','helicopter flying','helicopter blades'],ch:['Helicopter','Lawn mower','Washing machine','Train']}
+);
+MAJ.length=0;
+const YG25={src:'YouGov plc, 2025, © All rights reserved',url:'https://yougov.com/en-us/articles/53202-accounting-for-taste-12-food-fights-that-split-americans'};
+const YG23T={src:'YouGov plc, 2023, © All rights reserved',url:'https://yougov.com/en-us/articles/45245-toilet-talk-polling-americans-potty-preferences'};
+const YG23P={src:'YouGov plc, 2023, © All rights reserved',url:'https://yougov.com/en-us/articles/45715-americans-favorite-pizza-topping-pepperoni-poll'};
+MAJ.push(
+ {...YG25,q:'Is chili a soup, a stew, or neither?',o:[['Stew',60],['Neither',23],['Soup',18]]},
+ {...YG25,qid:'hotdog',q:'Is a hot dog a sandwich?',o:[['No',53],['Yes',40]]},
+ {...YG25,q:'Is a hamburger a sandwich?',o:[['Yes',73],['No',23]]},
+ {...YG25,q:'How should a sandwich be cut?',o:[['Diagonally',49],['Straight down the middle',29],['No preference',22]]},
+ {...YG25,q:'Is coleslaw a salad?',o:[['Yes',67],['No',25]]},
+ {...YG25,q:'Ketchup on eggs?',o:[['Dislike or hate it',57],['Like or love it',32]]},
+ {...YG25,q:'Pineapple on pizza?',o:[['Like or love it',48],['Dislike or hate it',44]]},
+ {...YG25,q:'Leftover pizza: warmed up or cold?',o:[['Warmed up',65],['Cold',28]]},
+ {...YG25,q:'Brownies: from the edge or the center of the pan?',o:[['Edge',45],['Center',39]]},
+ {...YG25,q:'Cereal or milk first?',o:[['Cereal first',93],['Milk first',4]]},
+ {...YG25,q:'Should you rinse rice before cooking it?',o:[['Yes',53],['No',29]]},
+ {...YG23T,qid:'tp',q:'Toilet paper: over or under?',o:[['Over',57],['No preference',24],['Under',14]]},
+ {...YG23T,q:'Do you fold toilet paper or wad it up?',o:[['Fold it',44],['Wad it up',22]]},
+ {...YG23T,q:'Flush with the toilet lid up or down?',o:[['Up',44],['Down',27],['It varies',22]]},
+ {...YG23T,q:'How often do you look at your phone on the toilet?',o:[['Often or always',29],['Sometimes',26],['Never',25],['Rarely',20]]},
+ {...YG23T,q:'Public toilets: sit or squat?',o:[['Usually sit',63],['Squat',21],['Never use them',9]]},
+ {...YG23T,q:'Which bathroom usually has the longer line?',o:[['Women\'s',71],['About the same',15],['Men\'s',5]]},
+ {...YG23T,q:'Out with a group and need the bathroom. What do you do?',o:[['Say where I\'m going',57],['Say I\'m leaving, not where',28],['Just get up and go',10]]},
+ {...YG23P,q:'Favorite pizza topping?',o:[['Pepperoni',24],['Sausage',13],['Extra cheese',11],['Mushrooms',9]]}
+);
+
 export {VOTEQ,SOUNDS,PRICES,EMOJI,RANKS,MAJ,CROWDS,PCT,YEARS,ODD,LINKS,EVENTS,ZOOM};

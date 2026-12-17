@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roundabout</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23f2542d' stroke-width='16' stroke-dasharray='40 11'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A playable prototype of a daily trivia game with five categories (Ballpark, Where and When, Wordplay, Pecking Order, Wild Card), each round picking a random game type such as guessing a sound, an old price, a crowd size, a year, a missing link or a timeline position. Includes a daily puzzle with a shareable score grid and an endless mode with three lives. Similar in spirit to daily guessing games like Wordle-style dailies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -101,9 +102,9 @@ input{font:inherit;font-size:17px;min-height:48px;padding:8px 14px;border-radius
 <script>
 {
 /* ---------- autocomplete lists (answers come from the server) ---------- */
-const SOUND_LIST=['Phone ringing','Police siren','Heartbeat','Ticking clock','Microwave beeping','Doorbell','Ocean waves','Dripping tap','Cat purring','Dog barking','Train','Vacuum cleaner','Typing on a keyboard','Footsteps','Smoke alarm','Alarm clock','Wind','Thunder','Rain','Kettle boiling','Applause','Car horn','Church bells','Bowling alley','Coffee grinder','Washing machine','Helicopter','Frog croaking','Truck reversing','Metronome'];
-const TITLES=['Inception','The Truman Show','Parasite','The Martian','Interstellar','Ratatouille','Back to the Future','The Moon landing','Gravity','Tenet','The Matrix','Memento','Arrival','Get Out','Whiplash','La La Land','The Prestige','Cast Away','The Social Network','Her','Everything Everywhere All at Once','Oppenheimer','Dune','WALL-E','Coco','Inside Out','Jurassic Park','Titanic','Avatar','Mad Max: Fury Road','Jaws','Alien','Blade Runner','Groundhog Day','Pulp Fiction','The Shining','The Fall of the Berlin Wall','The first iPhone launch','Up','Moana'];
-const OBJ_LIST=['Pineapple','Guitar','Zebra','Watermelon','Bicycle','Cactus','Octopus','Piano','Strawberry','Tiger','Pizza','Cookie','Basketball','Violin','Turtle','Snake','Tree','Car','Clock','Umbrella','Kiwi','Orange','Giraffe','Spider','Drum','Rainbow','Corn','Broccoli','Peacock','Hedgehog'];
+const SOUND_LIST=['Phone ringing','Police siren','Heartbeat','Ticking clock','Microwave beeping','Doorbell','Ocean waves','Dripping tap','Cat purring','Dog barking','Train','Vacuum cleaner','Typing on a keyboard','Footsteps','Smoke alarm','Alarm clock','Wind','Thunder','Rain','Kettle boiling','Applause','Car horn','Church bells','Bowling alley','Coffee grinder','Washing machine','Helicopter','Frog croaking','Truck reversing','Metronome','Bouncing ball','Heart monitor','Crickets','Hammering','Woodpecker','Fire crackling','Popcorn popping','Sonar','Birds singing','Cicadas','Lawn mower'];
+const TITLES=[];
+const OBJ_LIST=[];
 const TYPES={price:'Price Tag Time Machine',crowd:'Crowd Size',pct:'How Many Out Of 100',sound:'Soundscape',year:'Headline Year',odd:'Odd One Out, Then Why',link:'Missing Link',emoji:'Emoji Plot',rank:'Higher Rank',time:'Timeline Drop',zoom:'Zoom Out',maj:'Majority Rules'};
 const CATS=[
  {n:'Ballpark',d:'Guess a number',c:'#f2542d',t:['price','crowd','pct']},
@@ -150,6 +151,12 @@ const SYN={
  micro(o,t,d){const hum=Math.max(0,d-1.7);if(hum>0){const g=ctx.createGain();g.gain.value=.06;g.connect(o);osc('sawtooth',120,filt('lowpass',320,g),t,t+hum);const n=ctx.createGain();n.gain.value=.05;n.connect(o);noise(filt('lowpass',900,n),t,t+hum)}for(let k=0;k<3;k++){const b=t+hum+.15+k*.5,g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(0,b);g.gain.linearRampToValueAtTime(.15,b+.01);g.gain.setValueAtTime(.15,b+.3);g.gain.linearRampToValueAtTime(0,b+.32);osc('square',2000,filt('lowpass',3500,g),b,b+.33)}},
  bell(o,t,d){for(let s=0;s<d-1;s+=3.2){for(const[k,f]of[[0,659],[.65,523]]){const g=env(t+s+k,.005,.35,1.6);g.connect(o);osc('sine',f,g,t+s+k,t+s+k+1.8);const h=env(t+s+k,.005,.08,.6);h.connect(o);osc('sine',f*2.76,h,t+s+k,t+s+k+.8)}}},
  waves(o,t,d){const g=ctx.createGain();g.connect(o);const f=filt('lowpass',500,g);noise(f,t,t+d);g.gain.setValueAtTime(.05,t);for(let s=0;s<d;s+=4.5){g.gain.linearRampToValueAtTime(.7,t+s+1.8);g.gain.linearRampToValueAtTime(.08,t+s+4.5)}f.frequency.setValueAtTime(400,t);for(let s=0;s<d;s+=4.5){f.frequency.linearRampToValueAtTime(1400,t+s+1.8);f.frequency.linearRampToValueAtTime(350,t+s+4.5)}},
+ ball(o,t,d){for(let c=0;c<d-.5;c+=3.6){let s=c,gap=.55,v=.9;while(gap>.025&&s<d){const g=env(t+s,.002,v,.07);g.connect(o);const x=osc('sine',170,g,t+s,t+s+.1);x.frequency.exponentialRampToValueAtTime(70,t+s+.08);s+=gap;gap*=.78;v*=.86}}},
+ clap(o,t,d){const n=Math.floor(d*45);for(let i=0;i<n;i++){const s=Math.random()*d,amp=Math.min(1,Math.min(s,d-s)/.8)*.5;const g=env(t+s,.001,amp,.03);g.connect(o);noise(filt('bandpass',1400+Math.random()*2200,g,1.4),t+s,t+s+.05)}},
+ reverse(o,t,d){const r=ctx.createGain();r.gain.value=.07;r.connect(o);noise(filt('lowpass',180,r),t,t+d);for(let s=0;s<d;s+=1){const g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.14,t+s+.01);g.gain.setValueAtTime(.14,t+s+.49);g.gain.linearRampToValueAtTime(0,t+s+.5);osc('square',1050,filt('lowpass',2500,g),t+s,t+s+.52)}},
+ monitor(o,t,d){for(let s=.2;s<d;s+=.95){const g=env(t+s,.004,.3,.16);g.connect(o);osc('sine',960,g,t+s,t+s+.2)}},
+ crickets(o,t,d){for(const[off,f]of[[0,4600],[.27,4300]]){for(let s=off;s<d;s+=.62){for(let k=0;k<3;k++){const b=t+s+k*.045;const g=env(b,.004,.22,.025);g.connect(o);osc('sine',f,g,b,b+.04)}}}},
+ heli(o,t,d){const g=ctx.createGain();g.connect(o);g.gain.value=0;const lfo=ctx.createOscillator();lfo.frequency.value=11;const lg=ctx.createGain();lg.gain.value=.35;lfo.connect(lg);lg.connect(g.gain);const base=ctx.createConstantSource();base.offset.value=.4;base.connect(g.gain);noise(filt('lowpass',380,g),t,t+d);lfo.start(t);lfo.stop(t+d);base.start(t);base.stop(t+d);const h=ctx.createGain();h.gain.value=.05;h.connect(o);osc('sawtooth',55,filt('lowpass',200,h),t,t+d)},
  drip(o,t,d){for(let s=.1;s<d;s+=.75+Math.random()*.25){const g=env(t+s,.002,.5,.09);g.connect(o);const x=osc('sine',500,g,t+s,t+s+.12);x.frequency.exponentialRampToValueAtTime(1700,t+s+.05);const e=env(t+s+.12,.002,.12,.08);e.connect(o);const y=osc('sine',700,e,t+s+.12,t+s+.25);y.frequency.exponentialRampToValueAtTime(1500,t+s+.17)}}
 };
 function stopSound(){if(cur){try{cur.disconnect()}catch(e){}cur=null}document.body.classList.remove('playing')}
@@ -403,16 +410,16 @@ const R={
    <div class="row" style="margin-top:10px"><button id="z" class="alt">${n<4?'Zoom out':'Give up'}</button></div><p class="msg" aria-live="polite">${esc(m)}</p>`;
    $('#g').focus();
    const rev=()=>`<h3>It was: ${esc(p[1])}</h3><div style="font-size:90px">${p[0]}</div><p class="muted">The real game would use close-up photos.</p>`;
-   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=norm($('#g').value);if(!g)return;if(g===norm(p[1])||g+'s'===norm(p[1])||g===norm(p[1])+'s')return done(pts[n],rev());if(n<4){n++;draw('Not that. Zooming out.')}else done(0,rev())});
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=norm($('#g').value);if(!g)return;if([p[1],...(p[2]||[])].some(x=>{x=norm(x);return g===x||g+'s'===x||g===x+'s'}))return done(pts[n],rev());if(n<4){n++;draw('Not that. Zooming out.')}else done(0,rev())});
    $('#z').addEventListener('click',()=>{if(n<4){n++;draw()}else done(0,rev())});
   };draw();
  },
  maj(el,p,done){
-  el.innerHTML=`<h2>${esc(p.q)}</h2><p class="muted">Don't answer for yourself. Pick what you think most players chose.</p>
-  <div class="choices">${shuffle(p.o).map(o=>`<button class="alt ch">${esc(o[0])}</button>`).join('')}</div>${p.live?`<p class="muted" style="margin-top:14px">Based on ${fmt(p.live)} player votes.</p>`:p.src?`<p class="muted" style="margin-top:14px">Source: ${esc(p.src)}</p>`:''}`;
+  el.innerHTML=`<h2>${esc(p.q)}</h2><p class="muted">Don't answer for yourself. Pick what you think ${p.src?'most U.S. adults said in a real poll':'most players chose'}.</p>
+  <div class="choices">${shuffle(p.o).map(o=>`<button class="alt ch">${esc(o[0])}</button>`).join('')}</div>`;
   el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{
    const top=Math.max(...p.o.map(o=>o[1])),mine=p.o.find(o=>o[0]===b.textContent);
-   done(1000*mine[1]/top,`<h3>How everyone voted</h3><div class="bars">${p.o.map(o=>`<div class="bar${o===mine?' me':''}"><i style="width:${o[1]}%"></i><b><span>${esc(o[0])}${o===mine?' (your pick)':''}</span><span>${o[1]}%</span></b></div>`).join('')}</div>`);
+   done(1000*mine[1]/top,`<h3>How everyone voted</h3><div class="bars">${p.o.map(o=>`<div class="bar${o===mine?' me':''}"><i style="width:${o[1]}%"></i><b><span>${esc(o[0])}${o===mine?' (your pick)':''}</span><span>${o[1]}%</span></b></div>`).join('')}</div>${p.live?`<p class="muted">Based on ${fmt(p.live)} player votes.</p>`:p.src?`<p class="muted">Source: <a href="${esc(p.url||'')}" target="_blank" rel="noopener">${esc(p.src)}</a>. Shares are as reported and may not add up to 100.</p>`:''}`);
   }));
  }
 };

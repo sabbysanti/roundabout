@@ -14,18 +14,24 @@ export const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCode
 export const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
-
-export function makeRound(t,r){
+/* use: for the daily puzzle, how many earlier days picked this type. Each type walks its pool in a fixed
+   shuffled order, so nothing repeats until that pool has been used up. */
+export function makeRound(t,r,use){
  let p;
  if(t==='price')p=shuffle(PRICES,r).slice(0,3);
  else if(t==='link')p=shuffle(LINKS,r).slice(0,3);
  else if(t==='time')p=shuffle(EVENTS,r).slice(0,5);
+ else if(t==='crowd')p=40+Math.floor(r()*420);
+ else if(use!=null){const order=shuffle(POOL[t],rng(hash('order-'+t)));p=order[use%order.length]}
  else p=pick(POOL[t],r);
  return {t,p,seed:Math.floor(r()*1e9)};
 }
+const dateOf=n=>new Date(Date.parse(LAUNCH+'T12:00:00Z')+(n-1)*864e5).toISOString().slice(0,10);
+function plan(date){const r=rng(hash('rb'+date));return CATS.map(c=>({t:pick(c.t,r),seed:Math.floor(r()*1e9)}))}
 export function dailyRounds(date){
- const r=rng(hash('rb'+date));
- return CATS.map(c=>makeRound(pick(c.t,r),rng(Math.floor(r()*1e9))));
+ const day=dayNumber(date),used={};
+ for(let n=1;n<day;n++)for(const x of plan(dateOf(n)))used[x.t]=(used[x.t]||0)+1;
+ return plan(date).map(x=>makeRound(x.t,rng(x.seed),used[x.t]||0));
 }
 export function endlessRound(avoid){
  const r=Math.random;let c;
