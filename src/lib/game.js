@@ -16,13 +16,22 @@ const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 /* use: for the daily puzzle, how many earlier days picked this type. Each type walks its pool in a fixed
    shuffled order, so nothing repeats until that pool has been used up. */
+/* Pools grew after launch. The first BASE[t] items keep their original shuffled order (so past and
+   current days don't change); items added later are shuffled and queued after them. */
+const BASE={sound:14};
+const ORD={};
+function poolOrder(t){
+ if(ORD[t])return ORD[t];
+ const P=POOL[t],b=BASE[t]||P.length;
+ return ORD[t]=shuffle(P.slice(0,b),rng(hash('order-'+t))).concat(shuffle(P.slice(b),rng(hash('order2-'+t))));
+}
 export function makeRound(t,r,use){
  let p;
  if(t==='price')p=shuffle(PRICES,r).slice(0,3);
  else if(t==='link')p=shuffle(LINKS,r).slice(0,3);
  else if(t==='time')p=shuffle(EVENTS,r).slice(0,5);
  else if(t==='crowd')p=40+Math.floor(r()*420);
- else if(use!=null){const order=shuffle(POOL[t],rng(hash('order-'+t)));p=order[use%order.length]}
+ else if(use!=null){const order=poolOrder(t);p=order[use%order.length]}
  else p=pick(POOL[t],r);
  return {t,p,seed:Math.floor(r()*1e9)};
 }

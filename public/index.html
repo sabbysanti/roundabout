@@ -102,7 +102,7 @@ input{font:inherit;font-size:17px;min-height:48px;padding:8px 14px;border-radius
 <script>
 {
 /* ---------- autocomplete lists (answers come from the server) ---------- */
-const SOUND_LIST=['Phone ringing','Police siren','Heartbeat','Ticking clock','Microwave beeping','Doorbell','Ocean waves','Dripping tap','Cat purring','Dog barking','Train','Vacuum cleaner','Typing on a keyboard','Footsteps','Smoke alarm','Alarm clock','Wind','Thunder','Rain','Kettle boiling','Applause','Car horn','Church bells','Bowling alley','Coffee grinder','Washing machine','Helicopter','Frog croaking','Truck reversing','Metronome','Bouncing ball','Heart monitor','Crickets','Hammering','Woodpecker','Fire crackling','Popcorn popping','Sonar','Birds singing','Cicadas','Lawn mower'];
+const SOUND_LIST=['Phone ringing','Police siren','Heartbeat','Ticking clock','Microwave beeping','Doorbell','Ocean waves','Dripping tap','Cat purring','Dog barking','Train','Vacuum cleaner','Typing on a keyboard','Footsteps','Smoke alarm','Alarm clock','Wind','Thunder','Rain','Kettle boiling','Applause','Car horn','Church bells','Bowling alley','Coffee grinder','Washing machine','Helicopter','Frog croaking','Truck reversing','Metronome','Bouncing ball','Heart monitor','Crickets','Hammering','Woodpecker','Fire crackling','Popcorn popping','Sonar','Birds singing','Cicadas','Lawn mower','Train passing','Whistling kettle','Church bell','Bowling strike','Cash register','Rooster crowing','Chainsaw','Zipper','Toilet flushing','Soda can opening','Camera shutter','Horse galloping','Cow mooing','Leaf blower','Hair dryer','Blender','Motorbike'];
 const TITLES=[];
 const OBJ_LIST=[];
 const TYPES={price:'Price Tag Time Machine',crowd:'Crowd Size',pct:'How Many Out Of 100',sound:'Soundscape',year:'Headline Year',odd:'Odd One Out, Then Why',link:'Missing Link',emoji:'Emoji Plot',rank:'Higher Rank',time:'Timeline Drop',zoom:'Zoom Out',maj:'Majority Rules'};
@@ -159,7 +159,16 @@ const SYN={
  heli(o,t,d){const g=ctx.createGain();g.connect(o);g.gain.value=0;const lfo=ctx.createOscillator();lfo.frequency.value=11;const lg=ctx.createGain();lg.gain.value=.35;lfo.connect(lg);lg.connect(g.gain);const base=ctx.createConstantSource();base.offset.value=.4;base.connect(g.gain);noise(filt('lowpass',380,g),t,t+d);lfo.start(t);lfo.stop(t+d);base.start(t);base.stop(t+d);const h=ctx.createGain();h.gain.value=.05;h.connect(o);osc('sawtooth',55,filt('lowpass',200,h),t,t+d)},
  drip(o,t,d){for(let s=.1;s<d;s+=.75+Math.random()*.25){const g=env(t+s,.002,.5,.09);g.connect(o);const x=osc('sine',500,g,t+s,t+s+.12);x.frequency.exponentialRampToValueAtTime(1700,t+s+.05);const e=env(t+s+.12,.002,.12,.08);e.connect(o);const y=osc('sine',700,e,t+s+.12,t+s+.25);y.frequency.exponentialRampToValueAtTime(1500,t+s+.17)}}
 };
-function stopSound(){if(cur){try{cur.disconnect()}catch(e){}cur=null}document.body.classList.remove('playing')}
+let aud=null,audT=0;
+function stopSound(){if(cur){try{cur.disconnect()}catch(e){}cur=null}if(aud){try{aud.pause()}catch(e){}aud=null;clearTimeout(audT)}document.body.classList.remove('playing')}
+/* recorded clip if the round has one, generated sound as a fallback */
+function playClip(p,d){
+ if(!p.f)return playSound(p.id,d);
+ stopSound();const a=new Audio(p.f);aud=a;a.volume=.9;
+ const end=()=>{if(aud===a){a.pause();aud=null;document.body.classList.remove('playing')}};
+ a.addEventListener('ended',end);
+ a.play().then(()=>{document.body.classList.add('playing');audT=setTimeout(()=>{if(aud!==a)return;const t0=performance.now();const fade=()=>{if(aud!==a)return;const k=1-(performance.now()-t0)/300;if(k<=0)return end();a.volume=.9*k;requestAnimationFrame(fade)};fade()},Math.max(0,d*1000-300))}).catch(()=>{if(SYN[p.id])playSound(p.id,d);else toast('Sound could not play in this browser.')});
+}
 function playSound(id,d){try{ac();stopSound();const o=ctx.createGain();o.gain.value=.8;o.connect(ctx.destination);cur=o;SYN[id](o,ctx.currentTime+.05,d);document.body.classList.add('playing');const me=o;setTimeout(()=>{if(cur===me)document.body.classList.remove('playing')},d*1000+150)}catch(e){toast('Sound could not play in this browser.')}}
 function toast(m){const el=$('.msg');if(el)el.textContent=m}
 function ring(segs,size,label='',sub=''){
@@ -205,7 +214,7 @@ function home(){
    <div class="mode card"><h3>Daily puzzle</h3><p>One round from each category, the same for everyone today. Score up to 5,000.</p>${done?`<p><b>Played today: ${fmt(done.total)} pts</b></p><button id="see">See your result</button>`:`<button id="daily">Play today's puzzle</button>`}</div>
    <div class="mode card"><h3>Endless</h3><p>Random rounds until you run out of 3 lives. A round under 400 points costs a life.</p>${best?`<p class="muted">Your best: ${fmt(best)} pts</p>`:''}<button id="endless" class="sun">Start endless</button></div>
   </div>
-  <p class="muted" style="margin-top:18px">A new daily puzzle unlocks at midnight. Multiplayer rooms are coming soon.</p>
+  <p class="muted" style="margin-top:18px">A new daily puzzle unlocks at midnight. Multiplayer rooms are coming soon. <a href="/credits">Credits</a></p>
  </section>`;
  $('#daily')?.addEventListener('click',startDaily);
  $('#see')?.addEventListener('click',()=>final(done));
@@ -288,7 +297,7 @@ const R={
    <div class="row" style="margin-top:10px"><button id="hint" class="alt">${st===1?'Show the category':st===2?'Play a longer clip':'Show four choices'}</button></div>`:
    `<div class="choices">${shuffle(p.ch).map(c=>`<button class="alt ch">${esc(c)}</button>`).join('')}</div>`}
    <p class="msg" aria-live="polite"></p>`;
-   $('#play').addEventListener('click',()=>playSound(p.id,len));
+   $('#play').addEventListener('click',()=>playClip(p,len));
    if(st<4){
     $('#f').addEventListener('submit',e=>{e.preventDefault();const raw=$('#g').value.trim(),g=norm(raw);if(!g)return;
      if(p.ok.includes(g)||norm(p.a)===g)return done(pts[st-1],rev());
@@ -296,9 +305,9 @@ const R={
     $('#hint').addEventListener('click',()=>{st++;draw()});
    }else el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>done(b.textContent===p.a?400:0,rev())));
   };
-  const rev=()=>`<h3>It was: ${esc(p.a)}</h3><p class="muted">Prototype sounds are generated in your browser. The real game would use recorded clips.</p><button class="alt" id="replay">Hear it again</button>`;
+  const rev=()=>`<h3>It was: ${esc(p.a)}</h3>${p.cr?`<p class="muted">Recording by <a href="${esc(p.cr.u)}" target="_blank" rel="noopener">${esc(p.cr.by)}</a> on Freesound (CC0).</p>`:''}<button class="alt" id="replay">Hear it again</button>`;
   draw();
-  el.addEventListener('click',e=>{if(e.target.id==='replay')playSound(p.id,5)});
+  el.addEventListener('click',e=>{if(e.target.id==='replay')playClip(p,15)});
  },
  price(el,p,done){
   const items=p;let k=0;const sc=[];const rows=[];
