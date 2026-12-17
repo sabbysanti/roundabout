@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roundabout</title>
+<meta name="claude:search" content="A playable prototype of a daily trivia game with five categories (Ballpark, Where and When, Wordplay, Pecking Order, Wild Card), each round picking a random game type such as guessing a sound, an old price, a crowd size, a year, a missing link or a timeline position. Includes a daily puzzle with a shareable score grid and an endless mode with three lives. Similar in spirit to daily guessing games like Wordle-style dailies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6ea,#1b1410);--ink:light-dark(#2a1a12,#fbeee0);--card:light-dark(#ffffff,#2b201a);--line:light-dark(#f0dcc6,#45352c);--red:#f2542d;--sun:#ffc93c;--teal:light-dark(#0c7c7e,#29b3b5);--soft:light-dark(#7a6458,#c4ad9d);--good:#2fb36d;--mid:#ffc93c;--miss:light-dark(#cfc3b8,#5a4a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+header{background:var(--red);color:#fff;padding:18px max(5vw,16px)}
+header .row{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,5vw,42px);cursor:pointer}
+header .meta{font-weight:800;font-size:16px;display:flex;gap:14px;flex-wrap:wrap}
+main{max-width:860px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 6px 0 var(--line)}
+.kicker{font-weight:800;color:var(--red);font-size:15px;margin-bottom:6px}
+h2{font-size:clamp(28px,4.5vw,40px);margin-bottom:10px}
+h3{font-size:24px;margin-bottom:8px}
+p{margin:8px 0}
+.muted{color:var(--soft);font-size:15px}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:48px;padding:10px 20px;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+button.sun{background:var(--sun);color:#2a1a12}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input{font:inherit;font-size:17px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 220px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:20px}
+.mode{display:flex;flex-direction:column;gap:10px}
+.mode button{margin-top:auto}
+.hero{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.hero small{display:block;font:600 12px/1.2 Nunito,sans-serif;margin-top:6px;opacity:.95}.cat{color:#fff;border-radius:999px;padding:2px 10px;margin-right:6px}
+.hero div{min-height:104px;border-radius:18px;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;color:#fff;font-size:clamp(14px,2.6vw,18px);text-align:center;padding:6px;line-height:1.1}
+.chip{display:inline-block;background:var(--sun);color:#2a1a12;font-weight:800;border-radius:999px;padding:4px 14px;font-size:15px}
+.msg{min-height:26px;font-weight:800;color:var(--red)}
+.emoji{font-size:clamp(38px,9vw,60px);letter-spacing:6px;margin:14px 0;min-height:70px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:12px}
+.rank{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.rank li,.evt{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 8px 6px 14px;font-weight:800}
+.rank li span{flex:1}
+.rank li button{min-height:44px;min-width:44px;padding:0;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.bars{display:grid;gap:8px;margin:12px 0}
+.bar{position:relative;background:var(--bg);border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sun);opacity:.55}
+.bar b{position:relative;display:flex;justify-content:space-between;padding:8px 12px;gap:8px}
+.bar.me{border-color:var(--teal)}
+.score{font-size:clamp(48px,10vw,72px);color:var(--red)}
+.tiles{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tiles span{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#2a1a12}
+.t-g{background:var(--good)}.t-y{background:var(--mid)}.t-m{background:var(--miss)}
+.sum{display:grid;gap:8px;margin:14px 0}
+.sum div{display:flex;justify-content:space-between;gap:10px;border-bottom:2px dashed var(--line);padding:6px 0}
+.play{background:var(--red)}
+.wave{display:flex;gap:4px;align-items:end;height:60px;margin:16px 0}
+.wave s{flex:1;background:var(--red);border-radius:4px;opacity:.8;text-decoration:none}
+.playing .wave s{animation:b .6s ease-in-out infinite alternate}
+@keyframes b{to{transform:scaleY(.3)}}
+@media(max-width:640px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero div:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.playing .wave s{animation:none}}
+.price{font-family:Fredoka,sans-serif;font-size:clamp(26px,5vw,36px)}
+.dollar{position:relative}.dollar input{padding-left:30px}.dollar::before{content:"$";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:800}
+.lives{letter-spacing:3px}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ring .f{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.ring .on{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{stroke-opacity:.2}to{stroke-opacity:.65}}
+.ring text{font-family:Fredoka,sans-serif;font-weight:700;fill:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verdict{display:inline-block;font:700 clamp(22px,4vw,30px)/1 Fredoka,sans-serif;padding:8px 18px;border-radius:999px;color:#2a1a12;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.v-g{background:var(--good)}.v-y{background:var(--mid)}.v-m{background:var(--miss)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.meter{height:16px;border-radius:999px;background:var(--bg);border:2px solid var(--line);overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f2542d,#ffc93c 55%,#2fb36d);background-size:var(--bs,100%) 100%;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pot{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin:6px 0 4px}
+.pot .meter{flex:1;margin:0;height:12px}.pot .meter i{background:var(--teal)}
+.reveal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+#round{position:relative;overflow:hidden}
+.cf{position:absolute;width:10px;height:14px;border-radius:3px;pointer-events:none;animation:cf 1.3s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bigring{display:grid;place-items:center;margin:8px 0 4px}
+@media(prefers-reduced-motion:reduce){.ring .f,.meter i{transition:none}.ring .on,.logo svg,.verdict,.cf,.shake{animation:none}.cf{display:none}}
+</style>
+</head>
+<body>
+<header><div class="row"><div class="logo" id="logo" title="Home" role="button" tabindex="0"><span id="mark"></span><h1>Roundabout</h1></div><div class="meta" id="meta"></div></div></header>
+<main id="app"><p>Loading the game…</p></main>
+<datalist id="dl-sound"></datalist><datalist id="dl-title"></datalist><datalist id="dl-obj"></datalist>
+<script>
+{
+/* ---------- autocomplete lists (answers come from the server) ---------- */
+const SOUND_LIST=['Phone ringing','Police siren','Heartbeat','Ticking clock','Microwave beeping','Doorbell','Ocean waves','Dripping tap','Cat purring','Dog barking','Train','Vacuum cleaner','Typing on a keyboard','Footsteps','Smoke alarm','Alarm clock','Wind','Thunder','Rain','Kettle boiling','Applause','Car horn','Church bells','Bowling alley','Coffee grinder','Washing machine','Helicopter','Frog croaking','Truck reversing','Metronome'];
+const TITLES=['Inception','The Truman Show','Parasite','The Martian','Interstellar','Ratatouille','Back to the Future','The Moon landing','Gravity','Tenet','The Matrix','Memento','Arrival','Get Out','Whiplash','La La Land','The Prestige','Cast Away','The Social Network','Her','Everything Everywhere All at Once','Oppenheimer','Dune','WALL-E','Coco','Inside Out','Jurassic Park','Titanic','Avatar','Mad Max: Fury Road','Jaws','Alien','Blade Runner','Groundhog Day','Pulp Fiction','The Shining','The Fall of the Berlin Wall','The first iPhone launch','Up','Moana'];
+const OBJ_LIST=['Pineapple','Guitar','Zebra','Watermelon','Bicycle','Cactus','Octopus','Piano','Strawberry','Tiger','Pizza','Cookie','Basketball','Violin','Turtle','Snake','Tree','Car','Clock','Umbrella','Kiwi','Orange','Giraffe','Spider','Drum','Rainbow','Corn','Broccoli','Peacock','Hedgehog'];
+const TYPES={price:'Price Tag Time Machine',crowd:'Crowd Size',pct:'How Many Out Of 100',sound:'Soundscape',year:'Headline Year',odd:'Odd One Out, Then Why',link:'Missing Link',emoji:'Emoji Plot',rank:'Higher Rank',time:'Timeline Drop',zoom:'Zoom Out',maj:'Majority Rules'};
+const CATS=[
+ {n:'Ballpark',d:'Guess a number',c:'#f2542d',t:['price','crowd','pct']},
+ {n:'Where & When',d:'Guess a place or a time',c:'#0c7c7e',t:['sound','year']},
+ {n:'Wordplay',d:'Words and logic',c:'#e0a000',t:['odd','link','emoji']},
+ {n:'Pecking Order',d:'Rank and sort',c:'#3a7bd5',t:['rank','time']},
+ {n:'Wild Card',d:'Something completely different',c:'#e0457b',t:['zoom','maj']}
+];
+const catOf=t=>CATS.find(c=>c.t.includes(t));
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app'),meta=$('#meta');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>'$'+(n<10?n.toFixed(2):n.toLocaleString('en-US',{maximumFractionDigits:2}));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const band=s=>s>=800?'g':s>=400?'y':'m';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cid=(()=>{let c=store.get('rb-cid');if(!c){c=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('rb-cid',c)}return c})();
+async function api(path,body){const r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function loading(m='Loading the next round…'){app.innerHTML=`<section class="card"><p>${esc(m)}</p></section>`}
+function failed(){app.innerHTML=`<section class="card"><h2>Couldn't reach the game server</h2><p>Check your connection and try again.</p><button id="home">Back to start</button></section>`;$('#home').addEventListener('click',home)}
+$('#dl-sound').innerHTML=SOUND_LIST.map(s=>`<option value="${esc(s)}">`).join('');
+$('#dl-obj').innerHTML=OBJ_LIST.map(s=>`<option value="${esc(s)}">`).join('');
+$('#dl-title').innerHTML=TITLES.map(s=>`<option value="${esc(s)}">`).join('');
+
+/* ---------- sound synthesis (no audio files needed) ---------- */
+let ctx=null,cur=null,noiseBuf=null;
+function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b}if(ctx.state==='suspended')ctx.resume();return ctx}
+function noise(out,t0,t1){const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;s.connect(out);s.start(t0);s.stop(t1);return s}
+function env(t,a,peak,dec){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);return g}
+function osc(type,f,out,t0,t1){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t0);o.connect(out);o.start(t0);o.stop(t1);return o}
+function filt(type,f,out,q=1){const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(out);return b}
+const SYN={
+ phone(o,t,d){for(let s=0;s<d;s+=3){for(const k of [0,.6]){const g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(0,t+s+k);g.gain.linearRampToValueAtTime(.18,t+s+k+.02);g.gain.setValueAtTime(.18,t+s+k+.38);g.gain.linearRampToValueAtTime(0,t+s+k+.4);const e=Math.min(t+d,t+s+k+.42);if(t+s+k<t+d){osc('sine',400,g,t+s+k,e);osc('sine',450,g,t+s+k,e)}}}},
+ siren(o,t,d){const g=ctx.createGain();g.gain.value=.12;g.connect(o);const f=filt('lowpass',2200,g);const x=osc('sawtooth',650,f,t,t+d);for(let s=0;s<d;s+=2.4){x.frequency.linearRampToValueAtTime(1350,t+s+1.2);x.frequency.linearRampToValueAtTime(650,t+s+2.4)}},
+ heart(o,t,d){for(let s=0;s<d-.3;s+=.9){for(const[k,v]of[[0,.9],[.24,.6]]){const g=env(t+s+k,.01,v,.18);g.connect(o);const x=osc('sine',85,g,t+s+k,t+s+k+.25);x.frequency.exponentialRampToValueAtTime(42,t+s+k+.2)}}},
+ clock(o,t,d){let i=0;for(let s=0;s<d;s+=.5,i++){const g=env(t+s,.001,.9,.03);g.connect(o);noise(filt('bandpass',i%2?2200:3200,g,8),t+s,t+s+.05)}},
+ micro(o,t,d){const hum=Math.max(0,d-1.7);if(hum>0){const g=ctx.createGain();g.gain.value=.06;g.connect(o);osc('sawtooth',120,filt('lowpass',320,g),t,t+hum);const n=ctx.createGain();n.gain.value=.05;n.connect(o);noise(filt('lowpass',900,n),t,t+hum)}for(let k=0;k<3;k++){const b=t+hum+.15+k*.5,g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(0,b);g.gain.linearRampToValueAtTime(.15,b+.01);g.gain.setValueAtTime(.15,b+.3);g.gain.linearRampToValueAtTime(0,b+.32);osc('square',2000,filt('lowpass',3500,g),b,b+.33)}},
+ bell(o,t,d){for(let s=0;s<d-1;s+=3.2){for(const[k,f]of[[0,659],[.65,523]]){const g=env(t+s+k,.005,.35,1.6);g.connect(o);osc('sine',f,g,t+s+k,t+s+k+1.8);const h=env(t+s+k,.005,.08,.6);h.connect(o);osc('sine',f*2.76,h,t+s+k,t+s+k+.8)}}},
+ waves(o,t,d){const g=ctx.createGain();g.connect(o);const f=filt('lowpass',500,g);noise(f,t,t+d);g.gain.setValueAtTime(.05,t);for(let s=0;s<d;s+=4.5){g.gain.linearRampToValueAtTime(.7,t+s+1.8);g.gain.linearRampToValueAtTime(.08,t+s+4.5)}f.frequency.setValueAtTime(400,t);for(let s=0;s<d;s+=4.5){f.frequency.linearRampToValueAtTime(1400,t+s+1.8);f.frequency.linearRampToValueAtTime(350,t+s+4.5)}},
+ drip(o,t,d){for(let s=.1;s<d;s+=.75+Math.random()*.25){const g=env(t+s,.002,.5,.09);g.connect(o);const x=osc('sine',500,g,t+s,t+s+.12);x.frequency.exponentialRampToValueAtTime(1700,t+s+.05);const e=env(t+s+.12,.002,.12,.08);e.connect(o);const y=osc('sine',700,e,t+s+.12,t+s+.25);y.frequency.exponentialRampToValueAtTime(1500,t+s+.17)}}
+};
+function stopSound(){if(cur){try{cur.disconnect()}catch(e){}cur=null}document.body.classList.remove('playing')}
+function playSound(id,d){try{ac();stopSound();const o=ctx.createGain();o.gain.value=.8;o.connect(ctx.destination);cur=o;SYN[id](o,ctx.currentTime+.05,d);document.body.classList.add('playing');const me=o;setTimeout(()=>{if(cur===me)document.body.classList.remove('playing')},d*1000+150)}catch(e){toast('Sound could not play in this browser.')}}
+function toast(m){const el=$('.msg');if(el)el.textContent=m}
+function ring(segs,size,label='',sub=''){
+ return `<svg class="ring" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(-90 50 50)">${segs.map((g,k)=>{const o=-(k*20+1.5),L=17;
+  return `<circle cx="50" cy="50" r="42" pathLength="100" fill="none" stroke="${g.c}" stroke-opacity=".22" stroke-width="11" stroke-dasharray="${L} 100" stroke-dashoffset="${o}"${g.on?' class="on"':''}/>`+
+  (g.v!=null?`<circle class="f" cx="50" cy="50" r="42" pathLength="100" fill="none" stroke="${g.c}" stroke-width="11" stroke-dasharray="${((g.from??g.v)*L).toFixed(2)} 100" data-dv="${(g.v*L).toFixed(2)}" stroke-dashoffset="${o}" style="transition-delay:${g.d||0}s"/>`:'')}).join('')}</g>${label?`<text x="50" y="${sub?50:55}" text-anchor="middle" font-size="${label.length>4?15:18}">${esc(label)}</text>`:''}${sub?`<text x="50" y="64" text-anchor="middle" font-size="8" style="font-family:Nunito;font-weight:800;fill:var(--soft)">${esc(sub)}</text>`:''}</svg>`;
+}
+function lapSegs(fresh){
+ if(S.mode==='daily')return CATS.map((c,k)=>({c:c.c,v:k<S.scores.length?S.scores[k]/1000:null,from:fresh&&k===S.scores.length-1?0:undefined,on:k===S.scores.length&&k===S.i}));
+ const L=Math.floor(S.i/5)*5;return [0,1,2,3,4].map(k=>{const i=L+k,p=S.plan[i];return{c:p?catOf(p[0]).c:'#b9aa9c',v:i<S.scores.length?S.scores[i]/1000:null,from:fresh&&i===S.scores.length-1?0:undefined,on:i===S.scores.length&&i===S.i}});
+}
+const potAt={v:1000};
+function pot(v){const h=`<div class="pot"><span>On the table</span><div class="meter"><i style="width:${potAt.v/10}%" data-w="${v/10}"></i></div><span>${fmt(v)}</span></div>`;potAt.v=v;return h}
+const VERD=s=>s>=1000?'Bullseye!':s>=800?'So close!':s>=600?'Nice one':s>=400?'Not bad':s>0?'Way off':'Missed it';
+function confetti(host){const cs=CATS.map(c=>c.c).concat('#ffc93c');for(let i=0;i<40;i++){const e=document.createElement('span');e.className='cf';const a=Math.random()*Math.PI*2,d=120+Math.random()*220;e.style.cssText=`left:50%;top:22%;background:${cs[i%cs.length]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d+120).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg`;host.appendChild(e);setTimeout(()=>e.remove(),1400)}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+new MutationObserver(()=>{setTimeout(()=>{
+ document.querySelectorAll('[data-dv]').forEach(e=>{e.setAttribute('stroke-dasharray',e.dataset.dv+' 100');e.removeAttribute('data-dv')});
+ document.querySelectorAll('[data-w]').forEach(e=>{e.style.width=e.dataset.w+'%';e.removeAttribute('data-w')});
+ document.querySelectorAll('[data-to]').forEach(e=>{const to=+e.dataset.to;e.removeAttribute('data-to');if(calm){e.textContent=fmt(to);return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=fmt(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ const m=$('.msg');if(m&&/isn't it|^Not /.test(m.textContent)&&m.dataset.sh!==m.textContent){m.dataset.sh=m.textContent;const f=$('#f')||m;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+},40)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+$('#mark').innerHTML=ring(CATS.map(c=>({c:c.c,v:1})),40);
+
+/* ---------- game state ---------- */
+let S=null; /* {mode, plan:[[type,idx]], i, scores:[], lives, date} */
+function snap(){window.claude?.hot?.snapshot?.(()=>S)}
+function header(){
+ if(!S){meta.innerHTML='';return}
+ const tot=S.scores.reduce((a,b)=>a+b,0);
+ meta.innerHTML=S.mode==='daily'?`<span>Daily #${S.day}</span><span>Round ${Math.min(S.i+1,5)} of 5</span><span>${fmt(tot)} pts</span>`:`<span>Endless</span><span>Round ${S.i+1}</span><span class="lives" aria-label="${S.lives} lives left">${'♥'.repeat(S.lives)}${'♡'.repeat(3-S.lives)}</span><span>${fmt(tot)} pts</span>`;
+}
+function home(){
+ stopSound();S=null;snap();header();
+ const done=store.get('rb2-daily-'+today());
+ const best=store.get('rb-best')||0;
+ app.innerHTML=`<section class="card">
+  <div class="kicker">Five categories, a surprise game in each</div>
+  <h2>Every round is a different kind of puzzle.</h2>
+  <div class="hero">${CATS.map(c=>`<div style="background:${c.c}">${esc(c.n)}<small>${esc(c.d)}</small></div>`).join('')}</div>
+  <p class="muted">Each round picks one of ${Object.keys(TYPES).length} game types from its category at random.</p>
+  <div class="modes">
+   <div class="mode card"><h3>Daily puzzle</h3><p>One round from each category, the same for everyone today. Score up to 5,000.</p>${done?`<p><b>Played today: ${fmt(done.total)} pts</b></p><button id="see">See your result</button>`:`<button id="daily">Play today's puzzle</button>`}</div>
+   <div class="mode card"><h3>Endless</h3><p>Random rounds until you run out of 3 lives. A round under 400 points costs a life.</p>${best?`<p class="muted">Your best: ${fmt(best)} pts</p>`:''}<button id="endless" class="sun">Start endless</button></div>
+  </div>
+  <p class="muted" style="margin-top:18px">A new daily puzzle unlocks at midnight. Multiplayer rooms are coming soon.</p>
+ </section>`;
+ $('#daily')?.addEventListener('click',startDaily);
+ $('#see')?.addEventListener('click',()=>final(done));
+ $('#endless').addEventListener('click',startEndless);
+}
+async function startDaily(){
+ loading("Loading today's puzzle…");
+ try{const d=await api('daily?date='+today());S={mode:'daily',date:d.date,day:d.day,plan:d.rounds.map(r=>[r.t,r.p,r.seed]),i:0,scores:[],lives:3};runRound()}catch(e){failed()}
+}
+async function startEndless(){S={mode:'endless',plan:[],i:0,scores:[],lives:3,last:''};if(await nextEndless())runRound()}
+async function nextEndless(){loading();try{const r=await api('endless?avoid='+encodeURIComponent(S.last||''));S.last=catOf(r.t).n;S.plan.push([r.t,r.p,r.seed]);return true}catch(e){failed();return false}}
+function runRound(){
+ stopSound();header();snap();
+ const[t,p,seed]=S.plan[S.i];const c=catOf(t);
+ potAt.v=1000;
+ app.innerHTML=`<section class="card" id="round"><div class="rhead"><div class="kicker"><span class="cat" style="background:${c.c}">${esc(c.n)}</span> ${esc(TYPES[t])}</div><div id="lap">${ring(lapSegs(),64,S.mode==='daily'?(S.i+1)+'/5':'Lap '+(Math.floor(S.i/5)+1))}</div></div><div id="body"></div></section>`;
+ R[t]($('#body'),p,(score,reveal)=>finish(t,score,reveal),rng(seed||1));
+ window.scrollTo({top:0});
+}
+function finish(t,score,reveal){
+ stopSound();score=Math.round(score);S.scores.push(score);
+ let lost=false;
+ if(S.mode==='endless'&&score<400){S.lives--;lost=true}
+ const over=S.mode==='daily'?S.scores.length>=5:S.lives<=0;
+ header();snap();
+ const b=$('#body');
+ $('#lap').innerHTML=ring(lapSegs(true),64,fmt(score));
+ b.innerHTML=`<div class="verdict v-${band(score)}">${VERD(score)}</div><div class="row" style="align-items:baseline;margin-top:10px"><div class="big score" data-to="${score}">0</div><span class="muted">points this round${lost?` · you lost a life`:''}</span></div><div class="meter" style="--bs:${score>0?100000/score:100}%"><i data-w="${score/10}"></i></div>${reveal}<div class="row" style="margin-top:18px"><button id="next">${over?'See final score':'Next round'}</button></div>`;
+ $('#next').focus({preventScroll:true});if(score>=800)confetti($('#round'));else if(score===0)$('#round').classList.add('shake');
+ $('#next').addEventListener('click',()=>{
+  if(over)return endGame();
+  S.i++;if(S.mode==='endless'){nextEndless().then(ok=>ok&&runRound())}else runRound();
+ });
+}
+async function endGame(){
+ const total=S.scores.reduce((a,b)=>a+b,0);
+ const res={mode:S.mode,total,rounds:S.plan.slice(0,S.scores.length).map((p,i)=>[p[0],S.scores[i]]),day:S.day,date:S.date};
+ if(S.mode==='daily'){
+  try{const r=await api('result',{date:S.date,cid,total,scores:S.scores});if(r.percentile!=null){res.pct=r.percentile;res.players=r.players}}catch(e){}
+  store.set('rb2-daily-'+S.date,res);
+ }
+ else if(total>(store.get('rb-best')||0))store.set('rb-best',total);
+ S=null;snap();header();final(res);
+}
+async function voteCard(res){
+ const box=$('#vote');if(!box||res.mode!=='daily')return;
+ const done=store.get('rb-voted-'+res.date);
+ try{const q=await api('vote?date='+res.date);
+  if(done){box.innerHTML=`<p class="muted">Thanks for voting today. Your answer helps build future Majority Rules rounds.</p>`;return}
+  box.innerHTML=`<h3>Your turn to be the crowd</h3><p class="muted">Answer for yourself. Player votes become future Majority Rules rounds.</p><p><b>${esc(q.q)}</b></p><div class="choices">${q.o.map(o=>`<button class="alt vo">${esc(o)}</button>`).join('')}</div>`;
+  box.querySelectorAll('.vo').forEach(b=>b.addEventListener('click',async()=>{store.set('rb-voted-'+res.date,1);box.innerHTML='<p class="muted">Thanks! Your vote is in.</p>';try{await api('vote',{qid:q.qid,option:b.textContent,cid})}catch(e){}}));
+ }catch(e){box.innerHTML=''}
+}
+function final(res){
+ const tiles=res.rounds.map(([t,s])=>`<span class="t-${band(s)}" title="${esc(TYPES[t])}: ${fmt(s)}">${s>=1000?'1k':s}</span>`).join('');
+ const share=res.mode==='daily'?`Roundabout #${res.day} · ${fmt(res.total)}/5,000\n${res.rounds.map(([,s])=>({g:'🟩',y:'🟨',m:'⬜'})[band(s)]).join('')}`:`Roundabout Endless · ${fmt(res.total)} pts in ${res.rounds.length} rounds\n${res.rounds.map(([,s])=>({g:'🟩',y:'🟨',m:'⬜'})[band(s)]).join('')}`;
+ app.innerHTML=`<section class="card"><div class="kicker">${res.mode==='daily'?'Daily #'+res.day+' complete':'Endless run over'}</div>
+ <div class="bigring">${ring((res.mode==='daily'?res.rounds:res.rounds.slice(-5)).map(([t,s],k)=>({c:catOf(t).c,v:s/1000,from:0,d:.25+k*.25})),220,fmt(res.total),res.mode==='daily'?'out of 5,000':'points')}</div>
+ <p style="text-align:center"><span class="verdict v-${band(res.total/(res.mode==='daily'?5:Math.max(1,res.rounds.length)))}">${res.mode==='daily'?(res.total>=4000?'Champion lap':res.total>=3000?'Smooth ride':res.total>=2000?'Bumpy ride':'Rough lap'):res.rounds.length+' rounds survived'}</span></p>
+ <div class="tiles" style="justify-content:center">${tiles}</div>${res.pct!=null?`<p style="text-align:center;font-weight:800">Better than ${res.pct}% of ${fmt(res.players)} players today</p>`:''}
+ <div class="sum">${res.rounds.map(([t,s])=>`<div><span>${esc(catOf(t).n)}: ${esc(TYPES[t])}</span><b>${fmt(s)}</b></div>`).join('')}</div>
+ <div class="row"><button id="copy" class="sun">Copy result to share</button><button id="home" class="alt">Back to start</button>${res.mode==='endless'?'<button id="again">Play again</button>':''}</div><p class="msg" aria-live="polite"></p><div id="vote" style="margin-top:18px"></div></section>`;
+ voteCard(res);
+ $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(share);toast('Copied! Paste it anywhere.')}catch(e){toast('Copy was blocked here. Your result: '+share.replace('\n',' '))}});
+ $('#home').addEventListener('click',home);
+ $('#again')?.addEventListener('click',startEndless);
+}
+
+/* ---------- rounds ---------- */
+const R={
+ sound(el,p,done){
+  const pts=[1000,750,600,400];let st=1;
+  const draw=()=>{
+   const len=st>=3?15:5;
+   el.innerHTML=`<h2>What's making this sound?</h2><p class="muted">Guess the thing or place, not the country.</p>${pot(pts[st-1])}
+   ${st>=2?`<p>Hint: <span class="chip">${esc(p.cat)}</span></p>`:''}
+   <div class="wave" aria-hidden="true">${Array.from({length:24},(_,i)=>`<s style="height:${20+Math.abs(Math.sin(i*1.7))*80}%;animation-delay:${(i%6)*.08}s"></s>`).join('')}</div>
+   <div class="row"><button id="play" class="play">Play ${len}-second clip</button></div>
+   ${st<4?`<form id="f" class="row" style="margin-top:14px"><input id="g" class="grow" list="dl-sound" placeholder="Type your guess" autocomplete="off"><button>Guess</button></form>
+   <div class="row" style="margin-top:10px"><button id="hint" class="alt">${st===1?'Show the category':st===2?'Play a longer clip':'Show four choices'}</button></div>`:
+   `<div class="choices">${shuffle(p.ch).map(c=>`<button class="alt ch">${esc(c)}</button>`).join('')}</div>`}
+   <p class="msg" aria-live="polite"></p>`;
+   $('#play').addEventListener('click',()=>playSound(p.id,len));
+   if(st<4){
+    $('#f').addEventListener('submit',e=>{e.preventDefault();const raw=$('#g').value.trim(),g=norm(raw);if(!g)return;
+     if(p.ok.includes(g)||norm(p.a)===g)return done(pts[st-1],rev());
+     st++;draw();toast(`"${raw}" isn't it. Here's more help.`);});
+    $('#hint').addEventListener('click',()=>{st++;draw()});
+   }else el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>done(b.textContent===p.a?400:0,rev())));
+  };
+  const rev=()=>`<h3>It was: ${esc(p.a)}</h3><p class="muted">Prototype sounds are generated in your browser. The real game would use recorded clips.</p><button class="alt" id="replay">Hear it again</button>`;
+  draw();
+  el.addEventListener('click',e=>{if(e.target.id==='replay')playSound(p.id,5)});
+ },
+ price(el,p,done){
+  const items=p;let k=0;const sc=[];const rows=[];
+  const draw=()=>{
+   const it=items[k];
+   el.innerHTML=`<h2>What did it cost?</h2><p class="muted">Item ${k+1} of 3. Prices in US dollars at the time.</p>
+   <div class="card" style="margin:14px 0;box-shadow:none"><div class="price">${esc(it.n)}</div><p class="chip" style="margin-top:8px">${it.y}</p></div>
+   <form id="f" class="row"><div class="dollar grow"><input id="g" inputmode="decimal" placeholder="0.00" autocomplete="off"></div><button>Lock in</button></form>
+   <p class="msg" aria-live="polite"></p>${rows.length?`<div class="sum">${rows.join('')}</div>`:''}`;
+   $('#g').focus();
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=parseFloat($('#g').value.replace(/[$,]/g,''));if(!(g>0))return toast('Enter a price above zero.');
+    const ratio=g/it.p;const s=Math.abs(ratio-1)<=.05?1000:1000*Math.max(0,1-Math.abs(Math.log(ratio))/Math.log(3));
+    sc.push(s);rows.push(`<div><span>${esc(it.n)}, ${it.y}: <b>${money(it.p)}</b> (you said ${money(g)})</span><b>${fmt(s)}</b></div>`);
+    k++;if(k<3)draw();else done(sc.reduce((a,b)=>a+b,0)/3,`<p>Your score is the average of the three items.</p><div class="sum">${rows.join('')}</div><p class="muted">${esc(items[2].f)}</p>`);});
+  };draw();
+ },
+ emoji(el,p,done){
+  const pts=[1000,800,600,400,200];let n=1;
+  const draw=(m='')=>{
+   el.innerHTML=`<h2>Name the ${esc(p.c.toLowerCase())}</h2><p class="muted">Emoji ${n} of 5</p>${pot(pts[n-1])}
+   <div class="emoji" aria-label="Emoji clues">${p.e.slice(0,n).join(' ')}</div>
+   <form id="f" class="row"><input id="g" class="grow" list="dl-title" placeholder="Type a title" autocomplete="off"><button>Guess</button></form>
+   <div class="row" style="margin-top:10px"><button id="skip" class="alt">${n<5?'Show another emoji':'Give up'}</button></div><p class="msg" aria-live="polite">${esc(m)}</p>`;
+   $('#g').focus();
+   const rev=()=>`<h3>It was: ${esc(p.a)}</h3><div class="emoji">${p.e.join(' ')}</div><p>${esc(p.f)}</p>`;
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=norm($('#g').value);if(!g)return;
+    if(p.ok.includes(g))return done(pts[n-1],rev());
+    if(n<5){n++;draw('Not that one. Here is another clue.')}else done(0,rev())});
+   $('#skip').addEventListener('click',()=>{if(n<5){n++;draw()}else done(0,rev())});
+  };draw();
+ },
+ rank(el,p,done){
+  let order=shuffle(p.it.map((_,i)=>i));
+  if(order.every((v,i)=>v===i))order=order.reverse();
+  const draw=()=>{
+   el.innerHTML=`<h2>${esc(p.q)}</h2><p class="muted">Move each item up or down. 100 points for every pair in the right order.</p>
+   <ol class="rank">${order.map((v,i)=>`<li><span>${i+1}. ${esc(p.it[v][0])}</span><button data-u="${i}" aria-label="Move ${esc(p.it[v][0])} up" ${i?'':'disabled'}>▲</button><button data-d="${i}" aria-label="Move ${esc(p.it[v][0])} down" ${i<order.length-1?'':'disabled'}>▼</button></li>`).join('')}</ol>
+   <button id="lock">Lock in</button>`;
+   el.querySelectorAll('[data-u],[data-d]').forEach(b=>b.addEventListener('click',()=>{const i=+(b.dataset.u??b.dataset.d),j=b.dataset.u!==undefined?i-1:i+1;[order[i],order[j]]=[order[j],order[i]];draw();el.querySelector(`[data-${b.dataset.u!==undefined?'u':'d'}="${j}"]`)?.focus()}));
+   $('#lock').addEventListener('click',()=>{let ok=0;for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)if(order[a]<order[b])ok++;
+    done(ok*100,`<p>You got <b>${ok} of 10</b> pairs in the right order.</p><div class="sum">${p.it.map((it,i)=>`<div><span>${i+1}. ${esc(it[0])}${order[i]===i?' ✓':''}</span><span>${esc(it[1])}</span></div>`).join('')}</div>`)});
+  };draw();
+ },
+ crowd(el,n,done,r){
+  const W=600,H=340,cols=['#f2542d','#0c7c7e','#ffc93c','#3a7bd5','#e0457b','#8a5a44'];
+  const ppl=Array.from({length:n},()=>[20+r()*(W-40),30+r()*(H-50),cols[Math.floor(r()*cols.length)]]).sort((a,b)=>a[1]-b[1]);
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="A crowd of people" style="border-radius:14px;background:light-dark(#e9dccb,#3a2d25)">${ppl.map(([x,y,c])=>`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-6" y="0" width="12" height="16" rx="5" fill="${c}"/><circle cx="0" cy="-5" r="5" fill="#c98b62"/></g>`).join('')}</svg>`;
+  el.innerHTML=`<h2>How many people are in this crowd?</h2><p class="muted">You get 6 seconds to look, then make your best guess.</p><div id="pic" style="margin:14px 0">${svg}</div><button id="look">Show the crowd</button><p class="msg" aria-live="polite"></p>`;
+  const pic=$('#pic');pic.style.filter='blur(14px)';
+  $('#look').addEventListener('click',()=>{pic.style.filter='none';$('#look').remove();let left=6;toast('6 seconds…');const iv=setInterval(()=>{left--;if(left>0)return toast(left+' seconds…');clearInterval(iv);pic.style.filter='blur(14px)';ask()},1000)});
+  const ask=()=>{toast('');pic.insertAdjacentHTML('afterend',`<form id="f" class="row"><input id="g" class="grow" inputmode="numeric" placeholder="Number of people" autocomplete="off"><button>Lock in</button></form>`);$('#g').focus();
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=parseInt($('#g').value.replace(/\D/g,''));if(!(g>0))return toast('Enter a number above zero.');
+    const ratio=g/n,s=Math.abs(ratio-1)<=.1?1000:1000*Math.max(0,1-Math.abs(Math.log(ratio))/Math.log(2));
+    done(s,`<h3>There were ${n} people</h3><p>You guessed ${fmt(g)}. Within 10% scores full points, and twice too high or half too low scores zero.</p>${svg}`)})};
+ },
+ pct(el,p,done){
+  el.innerHTML=`<h2>${esc(p.q)}</h2><p class="muted">Drag the slider. You lose 40 points for every 1 you are off.</p>
+  <div class="big score" id="v" style="color:var(--teal)">50</div><input id="g" type="range" min="0" max="100" value="50" style="padding:0;accent-color:var(--teal)" aria-label="Your guess out of 100"><button id="lock" style="margin-top:14px">Lock in</button>`;
+  $('#g').addEventListener('input',()=>$('#v').textContent=$('#g').value);
+  $('#lock').addEventListener('click',()=>{const g=+$('#g').value,d=Math.abs(g-p.a);done(Math.max(0,1000-40*d),`<h3>The answer: about ${p.a} out of 100</h3><p>You said ${g}, which is ${d} off.</p><p>${esc(p.f)}</p>`)});
+ },
+ year(el,p,done){
+  el.innerHTML=`<h2>What year is it?</h2><p class="muted">All three headlines are from the same year. You lose 120 points for every year you are off.</p>
+  <div class="sum">${p.h.map(h=>`<div><b>${esc(h)}</b></div>`).join('')}</div>
+  <div class="big score" id="v" style="color:var(--teal)">1990</div><input id="g" type="range" min="1950" max="2025" value="1990" style="padding:0;accent-color:var(--teal)" aria-label="Your year guess">
+  <div class="row" style="margin-top:12px"><button class="alt" id="m">−1</button><button class="alt" id="pl">+1</button><button id="lock">Lock in</button></div>`;
+  const g=$('#g'),v=()=>$('#v').textContent=g.value;g.addEventListener('input',v);
+  $('#m').addEventListener('click',()=>{g.value=+g.value-1;v()});$('#pl').addEventListener('click',()=>{g.value=+g.value+1;v()});
+  $('#lock').addEventListener('click',()=>{const d=Math.abs(+g.value-p.y);done(Math.max(0,1000-120*d),`<h3>It was ${p.y}</h3><p>You said ${g.value}, ${d===0?'spot on':d+' year'+(d>1?'s':'')+' off'}.</p>`)});
+ },
+ odd(el,p,done){
+  el.innerHTML=`<h2>Which one doesn't belong?</h2><p class="muted">Right item: 700 points. Then pick the reason for 300 more.</p><div class="choices">${p.it.map(x=>`<button class="alt ch">${esc(x)}</button>`).join('')}</div>`;
+  el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{
+   if(b.textContent!==p.a)return done(0,`<h3>The odd one out was ${esc(p.a)}</h3><p>Why: ${esc(p.why[p.w])}.</p>`);
+   el.innerHTML=`<h2>Right, it's ${esc(p.a)}! Now, why?</h2><div class="choices">${shuffle(p.why,Math.random).map(x=>`<button class="alt ch">${esc(x)}</button>`).join('')}</div>`;
+   el.querySelectorAll('.ch').forEach(c=>c.addEventListener('click',()=>{const ok=c.textContent===p.why[p.w];done(ok?1000:700,`<h3>${esc(p.a)}: ${esc(p.why[p.w])}</h3><p>${ok?'You got the reason too.':'You found the odd one out but not the reason.'}</p>`)}));
+  }));
+ },
+ link(el,p,done){
+  const set=p;let k=0,hint=false,tot=0;const rows=[];
+  const draw=(m='')=>{const[a,b,w]=set[k];
+   el.innerHTML=`<h2>Find the missing link</h2><p class="muted">Link ${k+1} of 3. One word finishes both: ${esc(a)}+word and word+${esc(b)}.</p>
+   <div class="price" style="margin:16px 0">${esc(a)} <span style="color:var(--red)">${hint?esc(w[0].toUpperCase())+' _ '.repeat(w.length-1):'_____'}</span> ${esc(b)}</div>
+   <form id="f" class="row"><input id="g" class="grow" placeholder="The missing word" autocomplete="off"><button>Guess</button></form>
+   <div class="row" style="margin-top:10px">${hint?'':'<button id="h" class="alt">Show first letter</button>'}<button id="s" class="alt">Skip</button></div><p class="msg" aria-live="polite">${esc(m)}</p>${rows.length?`<div class="sum">${rows.join('')}</div>`:''}`;
+   $('#g').focus();
+   const next=(pts)=>{tot+=pts;rows.push(`<div><span>${esc(a)} <b>${esc(w.toUpperCase())}</b> ${esc(b)}: ${esc(a+w)}, ${esc(w[0].toUpperCase()+w.slice(1)+b.toLowerCase())}</span><b>${fmt(pts)}</b></div>`);k++;hint=false;if(k<3)draw();else done(tot,`<div class="sum">${rows.join('')}</div>`)};
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=norm($('#g').value);if(!g)return;if(g===w)next(hint?200:1000/3);else draw('Not that one. Try again or skip.')});
+   $('#h')?.addEventListener('click',()=>{hint=true;draw()});$('#s').addEventListener('click',()=>next(0));
+  };draw();
+ },
+ time(el,p,done){
+  const ev=p;const line=ev.slice(0,2).sort((a,b)=>a[1]-b[1]);const cards=ev.slice(2);let k=0,tot=0,last='';
+  const draw=()=>{const c=cards[k];
+   el.innerHTML=`<h2>Where does it go on the timeline?</h2><p class="muted">Card ${k+1} of 3. Tap the gap where it belongs.</p>
+   <div class="card" style="margin:12px 0;box-shadow:none;border-color:var(--red)"><div class="price">${esc(c[0])}</div></div>
+   <div class="rank">${line.map((e,i)=>`<button class="alt slot" data-k="${i}">Place here</button><div class="evt"><span>${esc(e[0])}</span><b>${e[1]}</b></div>`).join('')}<button class="alt slot" data-k="${line.length}">Place here</button></div><p class="msg" aria-live="polite">${esc(last)}</p>`;
+   el.querySelectorAll('.slot').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.k;const ok=(i===0||line[i-1][1]<=c[1])&&(i===line.length||c[1]<=line[i][1]);
+    if(ok)tot+=1000/3;last=`${c[0]}: ${c[1]}. ${ok?'Correct!':'Not quite.'}`;line.push(c);line.sort((a,b)=>a[1]-b[1]);k++;
+    if(k<3)draw();else done(tot,`<p>${esc(last)}</p><div class="sum">${line.map(e=>`<div><span>${esc(e[0])}</span><b>${e[1]}</b></div>`).join('')}</div>`)}));
+  };draw();
+ },
+ zoom(el,p,done,r){
+  const sc=[14,8,4.5,2.4,1],pts=[1000,800,600,400,200];let n=0;const ox=20+r()*60,oy=20+r()*60;
+  const draw=(m='')=>{
+   el.innerHTML=`<h2>What is this?</h2><p class="muted">Zoom level ${n+1} of 5</p>${pot(pts[n])}
+   <div style="height:240px;overflow:hidden;border-radius:14px;background:var(--bg);display:grid;place-items:center;margin:12px 0"><div style="font-size:150px;line-height:1;transform:scale(${sc[n]});transform-origin:${ox}% ${oy}%;transition:transform .4s" aria-hidden="true">${p[0]}</div></div>
+   <form id="f" class="row"><input id="g" class="grow" list="dl-obj" placeholder="Type your guess" autocomplete="off"><button>Guess</button></form>
+   <div class="row" style="margin-top:10px"><button id="z" class="alt">${n<4?'Zoom out':'Give up'}</button></div><p class="msg" aria-live="polite">${esc(m)}</p>`;
+   $('#g').focus();
+   const rev=()=>`<h3>It was: ${esc(p[1])}</h3><div style="font-size:90px">${p[0]}</div><p class="muted">The real game would use close-up photos.</p>`;
+   $('#f').addEventListener('submit',e=>{e.preventDefault();const g=norm($('#g').value);if(!g)return;if(g===norm(p[1])||g+'s'===norm(p[1])||g===norm(p[1])+'s')return done(pts[n],rev());if(n<4){n++;draw('Not that. Zooming out.')}else done(0,rev())});
+   $('#z').addEventListener('click',()=>{if(n<4){n++;draw()}else done(0,rev())});
+  };draw();
+ },
+ maj(el,p,done){
+  el.innerHTML=`<h2>${esc(p.q)}</h2><p class="muted">Don't answer for yourself. Pick what you think most players chose.</p>
+  <div class="choices">${shuffle(p.o).map(o=>`<button class="alt ch">${esc(o[0])}</button>`).join('')}</div>${p.live?`<p class="muted" style="margin-top:14px">Based on ${fmt(p.live)} player votes.</p>`:p.src?`<p class="muted" style="margin-top:14px">Source: ${esc(p.src)}</p>`:''}`;
+  el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{
+   const top=Math.max(...p.o.map(o=>o[1])),mine=p.o.find(o=>o[0]===b.textContent);
+   done(1000*mine[1]/top,`<h3>How everyone voted</h3><div class="bars">${p.o.map(o=>`<div class="bar${o===mine?' me':''}"><i style="width:${o[1]}%"></i><b><span>${esc(o[0])}${o===mine?' (your pick)':''}</span><span>${o[1]}%</span></b></div>`).join('')}</div>`);
+  }));
+ }
+};
+
+$('#logo').addEventListener('click',home);$('#logo').addEventListener('keydown',e=>{if(e.key==='Enter')home()});
+const start=d=>{if(d&&d.plan&&d.plan.length){S=d;if(S.i>=S.plan.length)S.i=S.plan.length-1;S.scores=S.scores.slice(0,S.i);runRound()}else home()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>

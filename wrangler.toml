@@ -1,0 +1,12 @@
+name = "roundabout"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "roundabout"
+database_id = "2d4f9b56-3290-4822-aeb8-e9154e5233e2"

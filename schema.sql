@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS results (date TEXT NOT NULL, cid TEXT NOT NULL, total INTEGER NOT NULL, scores TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (date, cid));
+CREATE INDEX IF NOT EXISTS results_date_total ON results (date, total);
+CREATE TABLE IF NOT EXISTS votes (qid TEXT NOT NULL, cid TEXT NOT NULL, option TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (qid, cid));
